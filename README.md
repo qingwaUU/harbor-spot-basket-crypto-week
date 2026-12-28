@@ -50,6 +50,22 @@ The API key is read from the environment only; it is never printed
 or committed. Sizing prices come from Kraken's public ticker because
 predicted.gg serves no quotes.
 
+## Position plan
+
+| Stage | Clips | Deployed | Cash |
+| --- | --- | --- | --- |
+| Opening basket | 14 x ~$250 | ~3.5% | ~96.5% |
+| Daily clips (max 1/day) | up to 6 more | capped at 5% | at least 95% |
+| Deadline | hold, no forced selling | unchanged | unchanged |
+
+Rotation order is BTC, ETH, SOL, repeat, so the basket never leans
+on one coin. If the basket is down on the day, the daily clip is
+skipped rather than averaged down aggressively: under gamma 10,
+protecting the daily split matters more than catching a dip. The
+commit never changes after the tagged fills start, because the tags
+embed its first 8 hex characters; later clips reuse the same commit
+and continue the counter.
+
 ## Gates this entry is built to pass
 
 Fresh agent (Genesis Lock, zero pre-window fills), custom display
