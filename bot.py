@@ -105,10 +105,14 @@ def kraken_prices() -> dict[str, Decimal]:
     )
     with urllib.request.urlopen(req, timeout=20) as resp:
         result = json.loads(resp.read().decode())["result"]
+    # Kraken renames pairs in the response (XBTUSD -> XXBTZUSD,
+    # ETHUSD -> XETHZUSD, SOLUSD stays SOLUSD), so match on the
+    # distinctive middle of each returned name.
+    needles = {"BTC-USD": "XBT", "ETH-USD": "ETH", "SOL-USD": "SOL"}
     prices: dict[str, Decimal] = {}
-    for symbol, pair, _ in BASKET:
+    for symbol, _, _ in BASKET:
         for name, quote in result.items():
-            if pair.replace("XBT", "XXBT") in name or pair in name:
+            if needles[symbol] in name:
                 prices[symbol] = Decimal(quote["c"][0])
     missing = [s for s, _, _ in BASKET if s not in prices]
     if missing:
